@@ -3,6 +3,19 @@ export function drawWorld(canvas: HTMLCanvasElement, world: WorldState): void {
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Prohlížeč nepodporuje Canvas 2D.');
   ctx.fillStyle = '#15232e'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  if (world.flight) {
+    const f = world.flight, x = canvas.width / 2, y = canvas.height / 2;
+    ctx.strokeStyle = '#30414d';
+    for (let i = 0; i < canvas.width; i += 40) { ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, canvas.height); ctx.stroke(); }
+    ctx.save(); ctx.translate(x, y); ctx.rotate(-f.angle);
+    ctx.fillStyle = '#f2c66d'; ctx.beginPath(); ctx.moveTo(24, 0); ctx.lineTo(-16, -12); ctx.lineTo(-16, 12); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#84b8c5'; ctx.beginPath(); ctx.moveTo(25, 0); ctx.lineTo(65, 0); ctx.stroke();
+    if (f.fuel > 0 && f.throttle > 0) { ctx.fillStyle = '#ef9364'; ctx.beginPath(); ctx.moveTo(-16, -7); ctx.lineTo(-16 - 40 * f.throttle, 0); ctx.lineTo(-16, 7); ctx.fill(); }
+    ctx.restore(); ctx.fillStyle = '#edf1ed'; ctx.font = '14px sans-serif';
+    ctx.fillText('Kamera sleduje loď · žlutá příď · modrá osa tahu', 12, 24);
+    ctx.fillText(`Poloha XY: ${world.vessel.position.x.toFixed(1)}, ${world.vessel.position.y.toFixed(1)} m`, 12, canvas.height - 16);
+    return;
+  }
   if (world.orbit) {
     const o = world.orbit, scale = 150 / (o.a * (1 + o.e));
     const projectOrbit = (x: number, y: number) => ({ x: canvas.width / 2 + x * scale, y: canvas.height / 2 - y * scale });

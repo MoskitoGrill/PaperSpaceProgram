@@ -118,6 +118,8 @@ Hustota klesá spojitě. Zanedbání velmi malého odporu odvodit z maximální 
 
 ### Warp a události
 
+Rozsah implementovaný pro jednu loď stanoví [ADR 0006](adr/0006-flight-clock.md). Události modelu zahrnují naplánované povely, dohoření a možné dosažení povrchu. Následující odstavce popisují širší cílový plán.
+
 Warp nezvětšuje bez omezení dt. Událostní plánovač skočí pouze k nejbližší bezpečné hranici: příkaz, SOI, vstup do relevantní atmosféry, povrch, možné setkání, vyčerpání zdroje. Před hranicí zpomalí nebo přejde do detailu. Stejný plánovač zpracovává všechny lodě; přepnutí hráče nemění fyzikální zákony.
 
 SOI a možné střety hledat po intervalu s konzervativním ohraničením a zpřesněním kořene. Kontrola pouze vzdálenosti na koncích kroku může minout celou kolizi. Platí také pro dvě neaktivní lodě. Nejprve jednoduché ověřitelné párové hledání pro malý počet lodí, prostorové indexy až podle profilu. Pokud nelze interval bezpečně přeskočit, musí následovat detailní výpočet, nikoli ignorování interakce.
@@ -190,3 +192,7 @@ Implementován pouze minimální domain WorldState, čistý krok ticku, Session 
 ## Chat 03 — 16. 11. 2026
 
 Přijat a implementován omezený analytický eliptický Keplerův solver (nikoli dosud univerzální proměnná). Domain obsahuje SI konfiguraci orbity a rychlost, sim propaguje od epochy, session postupuje po explicitních ticích, render pouze čte. RK4 je nezávislá testovací reference, ne další produkční režim. Meze, rozsah a výsledky viz ADR 0004 a experiments/orbit-03.md. Hyperboly, hybridní přepínání a numerika s tahem čekají na další etapy. Veřejný tester nyní schválen samostatným Pages buildem; starší formulace o nepřítomnosti testeru ve veřejném artefaktu platí pro běžný dist.
+
+## Chat 04 — 17. 11. 2026
+
+Nové letové scénáře používají RK4 při tick/60 včetně paliva a orientace, dělení ticku při dohoření a gravitace. Analytické ORB scénáře zachovány. Stav řízení a všechny fyzikální veličiny patří do snapshotu; renderer a HUD pouze čtou. Session nabízí validovaný příkaz řízení. Viz ADR 0005 a experiments/flight-04.md. Přechody analytika/numerika jsou dosud odložené.

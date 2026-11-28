@@ -42,9 +42,9 @@ Zahrnuje 0B, 1A, 1B. Žádný editor, finální grafika, kariéra, posádkový s
 | T03 | T02 | Keplerův referenční pohyb, kruhová/eliptická dráha a měření energie/periody; renderer pouze čte stav |
 | T04 | T03 | Tah, palivo, rotace a měnící se hmotnost; vakuový zážeh odpovídá Ciolkovského rovnici v dohodnuté toleranci |
 | T05 | T04 | Přepínání analytický/numerický režim a bezpečný warp; žádný skok souřadnic, nejbližší událost se nepřeskočí |
-| T06 | T02, T05 | Dvě nezávislé lodě a přepínání hráče; průběh A se nezmění pouhým přepnutím na B |
-| T07 | T06 | Snapshot + oddělený MissionRecord, validovaný export/import; save/load uprostřed zážehu i před událostí pokračuje správně |
-| T08 | T07 | Zaznamenat A, přijmout výsledek, obnovit celý svět a létat B; A znovu odstartuje právě jednou a zopakuje let |
+| T06 | T02, T05 | Dvě nezávislé lodě a přepínání hráče. Lokálně dostupné v TIME-001, uživatel 22. 11. 2026 potvrdil funkčnost. |
+| T07 | T06 | Checkpoint, oddělené podklady misí, atomické revize a validovaný JSON v1. SAVE-001/002 dostupné lokálně, uživatel 22. 11. 2026 potvrdil funkčnost. |
+| T08 | T07 | HIST-001 dostupný lokálně. Záznam A, návrat světa, řízení B a jediný start A v každém průchodu. Uživatel 28. 11. 2026 potvrdil funkčnost. |
 | T09 | T08 | B zasáhne A změnou rychlosti nebo kontaktem; starý zbytek A se neprovede, svět se pozastaví s příčinou; původní save zůstane použitelný |
 | T10 | T09 | Jedinečné zařízení nelze spotřebovat dvakrát; opakovaný návrat A+B+C nespouští duplicitní události; neplatný záznam se nesmí znovu aktivovat |
 | T11 | T10 | Test dvou neaktivních lodí protínajících kontaktní oblast, dvouletého klidného letu, 100 klidných lodí a velikosti save; výsledek a doporučení pokračovat/upravit návrh |
@@ -164,3 +164,9 @@ Kostra T01 je implementována: menu, build ID, izolovaný SYS-001 s ručním kro
 ## Chat 03 — 16. 11. 2026
 
 T03 v rozsahu kruhu/elipsy dokončen lokálně: Keplerovo jádro, ORB-001/002, ruční intervaly a nezávislá numerická akceptace včetně fáze a periody. Viz ADR 0004 a experiments/orbit-03.md. Nejde o celý T02 (FPS/reálný čas) ani T05; následuje domluva T04, nikoli předčasný warp. Aktuální hosting určuje PROJECT_STATE, starší odklady výše byly nahrazeny schválenou veřejnou testovací sestavou.
+
+## Chat 04 — 17. 11. 2026
+
+T04 lokálně dokončen v rozsahu ADR 0005: tah/palivo/hmotnost, setrvačná orientace a HUD, izolované FLT-001/002. Další etapa: domluvit simulační čas a bezpečný warp včetně hybridních přechodů. Žádný editor ani automatický čas v tomto kroku.
+
+T05 a reálný čas z T02 jsou lokálně ověřené pro jednolodní prototyp v rozsahu [ADR 0006](adr/0006-flight-clock.md). Připraveny TIME-002/003. Warp přes SOI, atmosféru a setkání naváže po zavedení příslušných mechanik. Po ruční akceptaci následuje samostatná domluva modulárního editoru.

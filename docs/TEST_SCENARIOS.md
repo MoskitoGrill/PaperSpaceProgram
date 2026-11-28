@@ -1,6 +1,8 @@
 # Katalog scénářů vývojového testeru
 
-Stav k 16. 11. 2026: SYS-001 a ORB-001/002 jsou dostupné lokálně. Orbitální změna zatím není nasazena. Ostatní scénáře zůstávají plánované. Výsledky skutečně provedených kontrol jsou v PROJECT_STATE a HANDOFF.
+Ve Windows lze tester otevřít z VS Code klávesami **Ctrl+Shift+B**. Úloha spustí místní server a otevře aplikaci v prohlížeči. Potom použij cesty v jednotlivých scénářích.
+
+Stav k 22. 11. 2026: SYS-001, ORB-001/002, FLT-001/002, TIME-001/002/003, SAVE-001/002 a HIST-001 jsou dostupné v dev a lokální Pages sestavě. Nové scénáře SAVE zatím nejsou nasazené. Výsledky skutečně provedených kontrol jsou v PROJECT_STATE a HANDOFF.
 
 ## Pravidla testeru
 
@@ -30,10 +32,14 @@ Upřesnění z chatu 01: tester průběžně shromažďuje všechny relevantní 
 | SYS-001 | Spuštění a reset izolovaného testovacího světa | Dostupný – lokální vývojová kostra |
 | ORB-001 | Loď na kruhové orbitě, stabilita a fáze | Dostupný lokálně – chat 03 |
 | ORB-002 | Loď na eliptické orbitě, rychlost, fáze a perioda | Dostupný lokálně – chat 03 |
-| FLT-001 | Připravený zážeh s přesně danou zásobou paliva | Plánovaný – řízení |
-| TIME-001 | Dvě lodě připravené pro přepnutí a warp | Plánovaný – více lodí |
-| SAVE-001 | Stav před událostí a uprostřed zážehu | Plánovaný – ukládání |
-| HIST-001 | Bod před startem A a uchovaný budoucí záznam A, B připravena | Plánovaný – replay |
+| FLT-001 | Vakuový zážeh a raketová rovnice | Dostupný lokálně – chat 04 |
+| FLT-002 | Řízení na referenční orbitě | Dostupný lokálně – chat 04 |
+| TIME-001 | Dvě nezávislé lodě, přepínání a společný warp | Dostupný v dev a lokální Pages |
+| TIME-002 | Čas, FPS, warp a režimy letu | Dostupný – dev a lokální Pages |
+| TIME-003 | Bezpečnostní pauza před povrchem | Dostupný – dev a lokální Pages |
+| SAVE-001 | Stav před událostí a uprostřed zážehu | Dostupný – dev a lokální Pages |
+| SAVE-002 | Oddělený záznam mise, export a bezpečný import | Dostupný – dev a lokální Pages |
+| HIST-001 | Bod před startem A a uchovaný budoucí záznam A, B připravena | Dostupný – dev a lokální Pages |
 | HIST-002 | A a B těsně před zásahem do přehrávané mise | Plánovaný – konflikty |
 | STAGE-001 | Vícedílná raketa těsně před separací | Plánovaný – staging |
 | ENTRY-001 | Kabina před vstupem do atmosféry | Plánovaný – návrat |
@@ -105,3 +111,118 @@ Po úspěšném workflow je cesta https://moskitogrill.github.io/PaperSpaceProgr
 ## Uživatelská akceptace ORB-001/002 — 17. 11. 2026
 
 Uživatel potvrdil: „oba scénáře prošli a jsou otestované“. ORB-001 a ORB-002 jsou ručně akceptované. Jde o souhrnné potvrzení obou scénářů bez určení prohlížeče nebo samostatných výsledků jednotlivých kroků. Žádný nový problém nebyl nahlášen. Automatické výsledky zůstávají odděleně doložené v HANDOFF a experimentu; potvrzení neznamená nové ověření SYS-001 ani vzdálené nasazení.
+
+## FLT-001 — Vakuový zážeh a raketová rovnice
+
+- **Stav:** dostupný lokálně, chat 04, 17. 11. 2026; nenasazeno.
+- **Režim / účel:** 2D, tah, spotřeba, hmotnost, dohoření a delta-v proti analytické referenci.
+- **Cesta:** `npm run dev` → adresa Vite → Vývojový tester → FLT-001 → Spustit.
+- **Výchozí stav:** tick 0, poloha a rychlost nulové, orientace 0° doprava, bez gravitace, motor 20 kN/Isp 300 s, suchá hmotnost 1000 kg, palivo 1000 kg, tah a rotace 0. Ruční čas, kamera sleduje loď, bez historie a zápisu úložiště.
+
+1. Před spuštěním přečti návod, potom Spustit: hmotnost 2000 kg, palivo 1000 kg, zbývající delta-v 2039,236 m/s.
+2. Nastav tah 100 % tlačítkem nebo polem, ponech rotaci Neutrální, posuň +1 s. Palivo přibližně 993,202 kg, hmotnost 1993,202 kg, loď zrychluje doprava. Skutečný tah 20000 N.
+3. Resetuj, nastav 100 %, zadej interval 200 s a Posunout čas. Palivo 0, hmotnost 1000 kg, skutečný tah 0 N, rychlost 2039,236 m/s. Referenční a naměřené delta-v souhlasí s relativní chybou ≤0,1 %.
+4. Přidej +1 s: rychlost se nemění. Resetuj, vyber Vlevo a +1 s, potom Neutrální a +1 s: orientace 45°, rotace 30°/s. Zastavit rotaci a +1 s: orientace zůstane 45°.
+5. Nastav 100 % a +1 s: rychlost XY nyní směřuje šikmo (viz orientace přídě; referenční skalární srovnání již nehodnotí zatáčený zážeh). Záporný interval odmítne s hláškou bez posunu času. Reset odstraní chybu a obnoví také řízení a interval 1 s.
+6. Zpět do menu → tester → FLT-001 → Spustit: znovu čas 0, plná nádrž. Žádný běžný svět se nepřepisuje.
+
+**Očekávaný výsledek:** uvedené hodnoty, nezáporné palivo, směr tahu sleduje příď, setrvačná rotace a úplný reset. Automatizace: unit a Chromium E2E (výsledky v HANDOFF). Přesná čísla experimentu v experiments/flight-04.md.
+
+## FLT-002 — Řízení na referenční orbitě
+
+- **Stav:** dostupný lokálně, chat 04, 17. 11. 2026; nenasazeno.
+- **Režim / účel:** 2D, stejná produkční loď a řízení s gravitací.
+- **Cesta:** `npm run dev` → Vývojový tester → FLT-002 → Spustit.
+- **Výchozí stav:** μ=3,6e12 m³/s², R=600 km, poloha (1000 km,0), rychlost (0,1897,366596) m/s, příď 90°, výška 400 km. Zdroje a motor stejné jako FLT-001, izolace a ruční čas, žádná historie.
+
+1. Spusť scénář: čas 0, palivo 1000 kg, hmotnost 2000 kg, výška 400000 m, příď nahoru.
+2. Nastav 100 % a +1 s: palivo 993,202 kg, hmotnost 1993,202 kg, rychlost roste; gravitace současně mění směr rychlosti.
+3. Nastav 0 % a +1 s: palivo a hmotnost zůstávají stejné, poloha i rychlost se dále vyvíjejí působením gravitace. HUD ukazuje nulový skutečný tah a motorové zrychlení.
+4. Resetuj. Vlevo → +1 s → Neutrální → +1 s: příď 135°, rotace 30°/s. Zastavit rotaci → +1 s: příď stále 135°. Stop při aktivním vstupu Vlevo/Vpravo pouze vynuluje aktuální rotaci, další čas ji znovu roztočí.
+5. Reset a nové spuštění obnoví čas, kruhový počáteční stav, orientaci, palivo i nulový tah. Nulový/záporný interval a interval nad 3600 s jsou odmítnuté.
+
+**Očekávaný výsledek:** řízení funguje i s gravitací, volný let nespotřebovává palivo. Raketová rovnice se zde neporovnává přímo s rozdílem velikostí rychlostí. Kamera je detail lodi, nikoli mapa nové dráhy. Povrchové kontakty nejsou součástí scénáře; při dosažení povrchu se posun odmítne. Firefox/Safari/mobil zatím neověřeny.
+
+## Uživatelská akceptace FLT-001/002 — 17. 11. 2026
+
+Uživatel po předání letových scénářů potvrdil „funguje jak má“. Zaznamenáno jako souhrnná ruční akceptace chatu 04 a FLT-001/002, bez určení prohlížeče nebo výsledků jednotlivých kroků. Žádný nový problém nehlásí. Neznamená nové ověření starších scénářů ani nasazení. Automatické výsledky jsou samostatně v HANDOFF.
+
+## TIME-001 — Dvě lodě
+
+- **Stav a režim:** dostupný v dev a lokální Pages, 2D.
+- **Účel:** ověřit přepínání řízení, souběžný pohyb a společné omezení warpu.
+- **Cesta:** Menu → Vývojový tester → TIME-001 → Spustit.
+- **Výchozí stav:** pauza, tick 0, warp 1×, vybraná loď A. Dvě kruhové dráhy o poloměru 1000 a 1250 km kolem referenční planety. Obě lodě mají 1000 kg paliva, nulový tah a neutrální rotaci. Stav a události jsou pouze v paměti scénáře.
+
+1. V pauze vyber **B** a zpět **A**. HUD a kamera sledují vybranou loď, tick zůstává 0 a po návratu se zobrazí původní stav A.
+2. Na A zvol **Tah 100 %** a rotaci **Vlevo**. Přepni na **B**, zvol **Pokračovat** a po několika sekundách **Pozastavit**. B se posunula po své dráze a má stále 1000 kg paliva. Po návratu na A uvidíš stejný společný tick, menší množství paliva a změněnou polohu i orientaci. Ovladače ukazují povely ponechané na A.
+3. Resetuj, zvol **100×**, pokračuj a přepni na B. Čas dál běží při 100×. Přepni na A, nastav tah 100 % a vrať se na B. Warp klesne na 1×. Zkus na B nastavit 100×, volba zůstane na 1×. Vrať se na A a nastav tah 0 %. Až obě lodě opět poletí analyticky, můžeš 100× zvolit ručně.
+4. Zvol **Reset scénáře**. Obnoví se obě lodě, A bude vybraná, čas bude stát na ticku 0 při 1× a seznam událostí bude prázdný.
+
+**Očekávaný výsledek:** výběr lodi mění pohled a příjemce nových povelů. Každá loď pokračuje podle svého uloženého řízení. Při shodných povelech na shodných ticích dávají běhy s přepínáním i bez něj stejný výsledek.
+
+## TIME-002 — Čas, FPS, warp a režimy letu
+
+- **Stav a režim:** dostupný v dev a lokální Pages, 2D.
+- **Účel:** porovnat dávkování času a ověřit přechod při zážehu, dohoření a skrytí karty.
+- **Cesta:** Menu → Vývojový tester → TIME-002 → Spustit.
+- **Výchozí stav:** tick 0, pauza při 1×, kruhová dráha ve vzdálenosti 1000 km, referenční planeta o poloměru 600 km, 2 kg paliva, motor vypnutý, prázdný seznam událostí. Vše v paměti izolovaného scénáře.
+
+1. Zvol **Porovnat FPS a warp**. Každá z kombinací 30/60/144 FPS a 1×/10×/100× vypíše „shoda“ na ticku 720. Samostatné běhy dávkují čas do produkčních hodin, zapnou tah na ticku 120 a vynulují ho na ticku 180. Ruční stav zůstane na ticku 0.
+2. Nastav **100×**, zvol **Pokračovat**, pak **Tah 100 %**. Warp klesne na 1×. Seznam uvede numerický režim, jedno dohoření a návrat do analytického režimu. Palivo klesne na 0 kg a rychlost času zůstane 1×.
+3. Zvol **Reset scénáře**, potom **Pokračovat**. Přepni na jinou kartu, vrať se a chvíli počkej. Zobrazí se „Karta byla skrytá“ a tick stojí. **Pokračovat** obnoví běh.
+4. Reset vrátí tick 0, 2 kg paliva, analytický režim, 1× a prázdný seznam událostí.
+
+## TIME-003 — Bezpečnostní pauza před povrchem
+
+- **Stav a režim:** dostupný v dev a lokální Pages, 2D.
+- **Účel:** ověřit odmítnutí nebezpečného warpu a zachování posledního bezpečného stavu.
+- **Cesta:** Menu → Vývojový tester → TIME-003 → Spustit.
+- **Výchozí stav:** tick 0, pauza při 1×, radius tělesa 600 km, loď 5 km nad povrchem rychlostí 500 m/s přímo dolů, 2 kg paliva, motor vypnutý, prázdná historie.
+
+1. Zvol **100×**. Volba se vrátí na 1× a zazní omezení numerického letu. Zvol **Pokračovat**.
+2. Počkej na „Možný kontakt s povrchem“. Tick stojí, výška je kladná, výraz **povrch** je v seznamu jednou a **Pokračovat** je neaktivní. Zapiš tick.
+3. Zvol **Reset scénáře** a **Pokračovat** při 1×. Očekávej tentýž poslední bezpečný tick, výšku a důvod pauzy. Reset obnoví výšku 5000 m a tick 0.
+
+### Uživatelská akceptace TIME-002/003 — 22. 11. 2026
+
+Uživatel souhrnně potvrdil, že scénáře vyzkoušel a fungují podle očekávání. Prohlížeč a výsledky jednotlivých kroků neuvedl.
+
+## SAVE-001 — Obnova letu
+
+Dostupný lokálně od 22. 11. 2026, režim 2D, úkol T07. Ověřuje úplný checkpoint a pokračování produkčních simulačních hodin. Cesta je **Menu → Vývojový tester → SAVE-001 → Spustit**.
+
+Výchozí stav je pozastavený na ticku 0 při 1×. A a B obíhají referenční těleso. A má 75 % tahu, B letí analyticky bez tahu. Na ticku 120 se vypne tah A. Referenční běh používá stejné simulační hodiny bez uložení či obnovy.
+
+1. Zvol **Tick 60 → Uložit checkpoint**. A ukazuje 75 % tahu a ubývající palivo. B pokračuje bez spotřeby. Čítač ukazuje jeden provedený povel ze dvou.
+2. Zvol **Pokračovat na tick 180**. Čítač ukáže dva povely ze dvou a **Referenční let: shoda**.
+3. Zvol **Obnovit checkpoint**. Vrátí se tick 60, pauza při 1× a stav obou lodí z bodu uložení. Znovu pokračuj na tick 180. Výsledek opět ukáže shodu.
+4. Zvol **Reset scénáře → Tick 119 → Uložit checkpoint**. Pokračuj na tick 180, obnov checkpoint na ticku 119 a zvol **Tick 120**. Tah A klesne na 0 % a čítač přejde z 1/2 na 2/2. Znovu pokračuj na tick 180 a ověř shodu.
+
+Shoda porovnává celý checkpoint včetně stavu obou lodí, analytických drah, historie a pozice ve frontě povelů. Reset smaže uložení vytvořená v daném běhu a připraví nový izolovaný svět.
+
+## SAVE-002 — Export a bezpečný import
+
+Dostupný lokálně od 22. 11. 2026, režim 2D, úkol T07. Ověřuje oddělený katalog, přenos a ochranu původního světa. Cesta je **Menu → Vývojový tester → SAVE-002 → Spustit**. Výchozí let je stejný jako v SAVE-001, katalog misí je prázdný.
+
+1. Zvol **Tick 60 → Uložit checkpoint → Přidat testovací záznam mise**. Katalog ukáže jeden záznam.
+2. Zvol **Tick 119 → Obnovit checkpoint**. Čas se vrátí na tick 60, katalog stále ukáže jeden záznam přidaný po uložení.
+3. Zvol **Exportovat JSON**. Vyber stažený soubor a zvol **Importovat jako kopii**. Uvidíš importovanou kopii, tick 60 a jeden záznam.
+4. Přejdi v kopii na **Tick 119**. Ulož zvlášť textový soubor s jediným znakem '{' a druhou kopii exportu se změnou horního pole "version" z 1 na 999. Vyber a importuj oba postupně. První odmítne JSON, druhý verzi. Aktivní kopie zůstane na ticku 119 a telemetrie se nezmění.
+5. Zvol **Obnovit checkpoint**, pak **Načíst původní uložení**. Kopie i původní uložení jsou čitelné na ticku 60, obě s jedním záznamem. Při přepínání se změní označení světa.
+6. Zvol **Reset scénáře**. Vznikne izolovaný svět na ticku 0 s prázdným katalogem. Uložení vytvořená při tomto běhu tester odstraní.
+
+Podklad mise je připravený povel pro budoucí loď. Přehrávání patří do T08. Automatický scénář navíc zkouší chybný odkaz na loď a přeruší transakci při uložení i importu.
+
+## HIST-001 — Dvě souběžné mise
+
+Dostupný lokálně, režim 2D, úkol T08. Uživatel 28. 11. 2026 souhrnně potvrdil ruční průchod. Ověřuje záznam startu a povelů A a jejich nové provedení při řízení B. Cesta je **Menu → Vývojový tester → HIST-001 → Spustit**. Výchozí checkpoint je na ticku 0 a obsahuje pouze B na referenční orbitě. A je připravená pro vložení na vlastní orbitu na ticku 60. Záznam zatím neexistuje.
+
+1. Zvol **Start A na ticku 60**. Objeví se A s tahem 75 %, čítač ukáže jeden start. Zvol **Ukončit zážeh A na ticku 120**. Tah A se vypne.
+2. Zvol **Dokončit let a přijmout záznam**. Na ticku 180 je v katalogu jeden přijatý záznam. Zvol **Obnovit checkpoint**. Svět se vrátí na tick 0 s lodí B, čítačem nula a uloženým záznamem A.
+3. Zvol **Nastavit tah B na 40 % → Tick 59**. Ve světě je stále jen B. Zvol **Tick 60**. Objeví se jedna A s tahem 75 % a čítač ukáže jeden start.
+4. Zvol **Tick 180**. Očekávej **Let A: shoda · B: změněný let** a jeden start A. A dosáhla shodného úplného letového stavu jako v přijatém letu.
+5. Znovu zvol **Obnovit checkpoint → Tick 59 → Tick 60 → Tick 180**, tentokrát bez změny tahu B. A se objeví právě jednou na ticku 60. Na ticku 180 očekávej **Let A: shoda · B: původní let**.
+6. Zvol **Reset scénáře**. Očekávej tick 0, pouze B a nula přijatých záznamů. Reset odstraní záznam tohoto běhu z oddělené databáze scénáře.
+
+Start zde znamená vložení připravené předdefinované lodi na orbitu. Ovládání je krokové. Přehrání počítá pohyb přes produkční simulační hodiny. Detekce zásahu do mise a řešení konfliktů patří do T09.

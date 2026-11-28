@@ -115,3 +115,87 @@ Aktualizovány pouze PROJECT_STATE (akceptace a další krok), TEST_SCENARIOS (r
 Při spouštění z uživatelova PowerShellu nebyl Node v PATH. V této relaci se použil Node z balíčku CodexPrimaryRuntime; konkrétní verzovaná cesta není trvalá instalační záruka. V případě opakování zjistit aktuální cestu nebo použít samostatnou instalaci Node. Tento problém nebránil následné uživatelské akceptaci scénářů.
 
 Další samostatný chat 04: nejprve projednat tah, palivo, hmotnost, orientaci a HUD včetně metody integrace a akceptačních mezí; teprve po domluvě implementovat. Warp, editor, hyperboly ani nové nasazení tím nejsou automaticky schváleny.
+
+## 17. 11. 2026 — chat 04: tah, orientace, palivo a HUD
+
+**Stav:** lokálně dokončeno po uživatelově „proveď“ k předloženému návrhu. Bez commitu/push/nasazení; ruční akceptace FLT čeká.
+
+Rozhodnutí ADR 0005: jedna souměrná tuhá loď, motor 20 kN/Isp 300 s, 1000 kg suchá + 1000 kg paliva, tah 0–100 %, setrvačná rotace ±30°/s², stop rotace jako pomůcka bez energetiky, ruční čas. Žádný warp/editor/atmosféra. Numerické letové scénáře nepřepínají během letu zpět na analytiku; ORB beze změny.
+
+Soubory: src/domain/world.ts (letový stav), sim/flight.ts (RK4, průtok, dohoření), sim/step.ts (pevné kroky), session/session.ts (validované řízení), devtools/scenario.ts a flight.ts a tester.ts (izolované FLT-001/002), render/world.ts (příď/tah, sledování lodě), main.ts (stav funkcí). Unit flight.test.ts, E2E flight.spec.ts a check-production.mjs. Aktualizovány GDD, README, PROJECT_STATE, TEST_SCENARIOS, DECISIONS, ROADMAP, TECHNICAL_PLAN, ADR 0005, experiment flight-04 a toto předání.
+
+Skutečné kontroly: node .tools/package/bin/npm-cli.js run typecheck a lint OK (opakováno po opravách UI); npm test 12/12 OK. Flight test samostatně --silent=false 3/3, maxima relativní chyby úplného zážehu 1,96128e-13 (100 %) / 5,85372e-14 (37 %). Reference 2039,2355394714561 m/s. Testy zahrnují částečné spalování, dohoření a let bez paliva, setrvačnost, dávkování ticků, reset a 60 s gravitace proti Keplerovi. Nezávislá reference je rovnice v testu, nikoli údaj produkčního HUD.
+
+Běžný build + kontrola produkce bez testeru OK, build:pages OK (zopakovaný po opravě duplicit UI). Sandbox E2E nerozběhl servery a byl ukončen. První povolený Chromium běh 5/11 prošel, 6 timeoutů při úvodním načítání; opakování s --workers=1 odhalilo duplicitní ovládání rotace. Opraveny duplicity, finální npm run test:e2e -- --project=chromium --workers=1 mimo sandbox: 11/11 OK. Žádné pageerror/úložiště v nových scénářích, reset a nové spuštění ověřeny v dev i statické Pages podcestě. Screenshot FLT-002 v test-results vizuálně zkontrolován: čitelný bez překryvů. Firefox/Safari/mobil neověřeny; závislosti neměněny. git diff --check po odstranění nadbytečných koncových prázdných řádků OK.
+
+FLT-001/002 mají v katalogu stav, izolovaný počáteční svět, cestu, číslované návody a výsledky. Při rotaci nelze velikost výsledného vektoru rychlosti zaměňovat za ideální motorové delta-v. Povrch není kontakt: chyba odmítne celý časový posun session. Stop rotace při aktivním rotačním vstupu nevypne tento vstup. Maximální ruční letový interval 3600 s chrání synchronní UI.
+
+Další krok: uživatel ověří FLT-001/002 a sdělí případné změny ovládání. Následující etapa teprve domluví reálný čas/bezpečný warp a hybridní přechody. Žádná finální soustava, katalog dílů ani nové vzdálené vydání se tím neprohlašují.
+
+## 17. 11. 2026 — ruční akceptace a uzavření chatu 04
+
+**Stav: dokončeno.** Uživatel po předání potvrdil „funguje jak má“. Souhrnná ruční akceptace FLT-001/002 a dohodnutého rozsahu, bez konkrétního prohlížeče či výsledků jednotlivých kroků. Žádný nový problém nenahlášen. Dřívější automatické výsledky zůstávají doložené samostatně.
+
+Změněny pouze PROJECT_STATE (akceptace/další krok), TEST_SCENARIOS (záznam potvrzení) a HANDOFF (tento zápis). Herní kód, schválený rozsah ani hosting se nemění. Žádný commit/push/nasazení. Kontrola: git diff --check; build a herní testy se pro čistě dokumentační zápis neopakovaly.
+
+Další samostatný chat 05: nejprve projednat reálný simulační čas, bezpečný warp a hybridní přechody. Akceptace chatu 04 není schválením jejich konkrétního chování ani pokynem k předčasné implementaci.
+
+## 18. 11. 2026 — chat 05: pevný čas, warp a hybridní let
+
+Uživatel schválil předložený návrh. Implementace je lokální, ruční akceptace čeká. `src/session/flight-clock.ts` řídí rozpočet času, warp, naplánované příkazy, reset a bezpečnostní pauzu. `src/sim/hybrid.ts` přebírá stav mezi RK4 a Keplerovou elipsou a kontroluje celý numerický krok před možným kontaktem. `src/sim/orbit.ts` přijímá fázi v epoše. `src/devtools/time.ts`, tester a menu zpřístupňují izolované TIME-002/003. Starší ruční scénáře nadále používají původní session. Aktualizovány README, GDD, rozhodnutí/ADR 0006, technický plán, roadmapa, projektový stav a katalog. Bez změny závislostí, commitu, push a nasazení.
+
+Ověřeno: typecheck, lint, Vitest 17/17, běžný a Pages build, kontrola dist bez testeru, Chromium E2E 14/14 (mimo sandbox, jeden worker). TIME-002 prošel v dev i lokální statické Pages sestavě, TIME-003 v dev s virtuálními hodinami prohlížeče. Chromium ověřil reakci na simulovanou událost skrytí karty. Ruční přepnutí fyzické karty, Firefox, Safari a mobil v této etapě nezkoušeny.
+
+Při 30/60/144 FPS a 1×/10×/100× byl na ticku 720 stav včetně událostí shodný s referencí 60 FPS / 1×. Totéž pro nepravidelné intervaly 2/52/17 ms při 100×. Vstupy jsou aplikovány na stejných ticích a FPS je dávkování produkčních hodin. Přechod na numeriku nastal v ticku 120 a jediné dohoření v ticku přibližně 137,65197. Test předání pro přímou i zpětnou dráhu prošel mezemi 1 mm a 1 µm/s, včetně zachování setrvačného otáčení. Sestup po vyžádání 100× skončil na stejném ticku a stavu jako 1×, jednotkové kontroly pokryly i tečný dotyk a průlet uvnitř kroku.
+
+Omezení: analytika je pro bezpečné elipsy, numerický únik zůstává nejvýše 1×. Konzervativní kontrola může zastavit při těsném minutí. Fyzická odezva kontaktu, atmosféra, SOI a další lodě jsou mimo tento prototyp. Porovnání FPS nedokládá výkon rendereru ani shodu ručního načasování ovládání. Další krok po uživatelském ověření TIME-002/003: domluva základu modulárního editoru.
+
+## 22. 11. 2026 — místní spuštění testeru ve VS Code
+
+Přidána výchozí úloha Ctrl+Shift+B v `.vscode/tasks.json` a Windows spouštěč `scripts/start-tester.ps1`. Spouštěč použije instalovaný Node nebo Node dodaný s Codexem a požádá Vite o otevření prohlížeče. Cestu doplněnou v README, projektovém stavu a katalogu lze použít se stávajícími scénáři. Herní kód se neměnil.
+
+Ověřeno skutečné spuštění přes Windows PowerShell s PATH bez Node, odpověď serveru HTTP 200, načtení konfigurace úlohy a git diff --check. Při kontrole byl prohlížeč vypnut přepínačem NoOpen. Klávesová zkratka a automatické otevření prohlížeče čekají na ruční ověření ve VS Code. Herní testy se při úpravě spouštění neopakovaly.
+
+## 22. 11. 2026 — ruční akceptace TIME-002/003
+
+Uživatel potvrdil, že scénáře vyzkoušel a fungují. Jde o souhrnné potvrzení bez konkrétního prohlížeče a bez výsledků jednotlivých kroků. Chat 05 je uzavřený. Další etapa je domluva základu modulárního editoru.
+
+Dotaz na klávesnici ověřen v kódu. Herní zkratky X/Z nastavují tah v FLT-001/002. Rotace, pauza a warp se obsluhují přes rozhraní. Pro tento dotaz se herní kód neměnil a herní testy se neopakovaly.
+
+## 22. 11. 2026 — chat 06: dvě lodě a společný warp
+
+**Stav:** lokálně dokončeno, ruční akceptace čeká. Uživatel schválil pokračující povely po změně výběru a společný warp podle všech lodí. Rozhodnutí je v ADR 0007, GDD §17.11 a registru rozhodnutí.
+
+FlightClock posouvá lodě po společném ticku a každé ponechává její analytickou dráhu nebo numerický krok. Příkazy mohou adresovat loď podle ID. Vybranou loď drží rozhraní testeru mimo simulaci. Rizikový krok se odmítne pro všechny lodě a událost identifikuje ohroženou loď. TIME-001 má dva předem připravené stroje, návod před spuštěním a úplný reset. Katalog obsahuje číslované zkoušky přepnutí, současného pohybu, rotace a warpu.
+
+**Ověření:** typecheck a lint prošly, Vitest 19/19, oba buildy a kontrola produkce bez testeru prošly. Chromium E2E 15/15 mimo sandbox v jednom workeru, na náhradním dev portu kvůli obsazenému 5173. TIME-001 v dev porovnal zobrazený stav obou lodí a události při stejných povelech s přepínáním a bez přepínání. Jednotkové testy ověřily společný tick, nezávislé řízení, hranici naplánovaného příkazu a odmítnutí celého kroku při riziku kontaktu B. Firefox, Safari, mobil, ruční průchod a průchod TIME-001 v lokální Pages podcestě v této etapě neproběhly.
+
+**Omezení a pokračování:** jedno referenční těleso, detail jedné vybrané lodi, bez interakcí mezi loděmi a ukládání. Bez commitu, push a nasazení. Po ruční akceptaci TIME-001 následuje domluva základu modulárního editoru.
+
+## 22. 11. 2026 — ruční akceptace TIME-001
+
+Uživatel potvrdil, že TIME-001 funguje. Jde o souhrnné potvrzení jediného nového scénáře chatu 06 bez výsledků jednotlivých kroků. TIME-002/003 patří k předchozí etapě. Změna je dokumentační, herní kontroly se neopakovaly. Další samostatná etapa je domluva základu modulárního editoru.
+
+## 22. 11. 2026 — T07: checkpoint, obnova a verzovaný přenos
+
+Uživatel schválil předložený formát, obnovu v pauze při 1× a import jako novou kopii. Implementace je lokální. FlightClock ukládá stav obou lodí včetně analytických epoch, historii událostí a plán povelů s kurzorem. world-save.ts validuje JSON v1 a world-store.ts zapisuje v jedné transakci revizi checkpointu, samostatný katalog podkladů misí a ukazatel revize. Tester a menu přidávají SAVE-001/002. Postupy jsou v TEST_SCENARIOS, architektura v ADR 0008.
+
+Ověřeno: typecheck a lint prošly, Vitest 19/19, běžný build i build:pages a kontrola běžného dist bez testeru prošly. Závěrečné Chromium E2E 19/19 včetně SAVE-001/002 v dev a ve statické Pages podcestě. Obnova na ticku 60 a 119 dospěla na ticku 180 ke shodnému checkpointu s referencí. Na ticku 120 se tah A vypnul a čítač přešel z 1/2 na 2/2. Import odmítl poškozený JSON, nepodporovanou verzi a neznámou loď v čekajícím povelu. Test přerušil skutečnou transakci po zápisu ukazatele při uložení i importu a potvrdil, že aktivní stav, checkpoint kopie i původní uložení jsou dál dostupné. Výchozí dev port 5173 byl obsazený. E2E prošlo mimo sandbox na náhradním portu s jedním workerem. Dočasná konfigurace byla odstraněna.
+
+Ruční akceptace čeká. Firefox, Safari a mobil v T07 neověřeny. Tester omezuje soubor na 4 MiB a nová session má vlastní ID. Přenos mezi session je přes JSON. Bez commitu, push a nasazení. Navazuje ověření uživatelem a T08, v němž se připravený katalog začne využívat k záznamu a přehrávání mise.
+
+## 22. 11. 2026 — ruční akceptace T07
+
+Uživatel po předání souhrnně potvrdil funkčnost SAVE-001/002. Konkrétní prohlížeč a výsledky jednotlivých kroků neuvedl. T07 je uzavřený a navazuje samostatné projednání T08 a scénáře HIST-001. Aktualizovány projektový stav, roadmapa a předání. Herní kód se neměnil.
+
+## 22. 11. 2026 — T08: záznam startu a souběžné přehrání
+
+Uživatel schválil navržený rozsah HIST-001. FlightClock umožňuje vložit loď s jedinečným ID na potvrzeném ticku. MissionRun zaznamená počáteční stav A a provedené povely, při obnově přehraje start a povely přes produkční hodiny. Formát JSON v1 umí volitelně uložit stav při startu v záznamu mise. Starší podklad T07 bez stavu startu zůstává čitelný. Přijatý záznam je v odděleném katalogu IndexedDB a každá obnova vytvoří nový kurzor přehrávání.
+
+Typecheck, lint, Vitest 19/19, oba buildy, kontrola dist bez testeru a Chromium E2E 21/21 prošly. HIST-001 prošel v dev na náhradním portu a ve statické lokální Pages sestavě. Test ověřil nepřítomnost A na ticku 59, jeden start na ticku 60, shodu úplného stavu A na ticku 180 i rozdíl v B po změně tahu. Druhý průchod obnovil stejný bod a A znovu spustil právě jednou. Reset obnovil prázdný katalog. SAVE-001/002 prošly regresí. Dočasná konfigurace E2E byla odstraněna.
+
+Ruční akceptace čeká. Firefox, Safari, mobil a dlouhé mise se nezkoušely. Start je vložení předdefinované lodi na orbitu a scénář používá krokové řízení při 1×. Bez commitu, push a nasazení. Další etapa je projednat T09 a přesné chování při zásahu do přehrávané mise.
+
+## 28. 11. 2026 — ruční akceptace T08
+
+Uživatel potvrdil, že HIST-001 ručně vyzkoušel a funguje. T08 je uzavřený. V dalším chatu navazuje projednání T09 a scénáře HIST-002 pro bezpečné přerušení přehrávání při zásahu do mise A. Aktualizovány projektový stav, roadmapa, katalog scénářů a předání. Herní kód se neměnil a herní testy se neopakovaly.

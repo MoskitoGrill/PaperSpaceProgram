@@ -488,3 +488,19 @@ SCHVÁLENO uživatelem: veřejná pracovní verze s testerem pro pohodlné testo
 ### 17.8 Orbitální prototyp, chat 03 — 16. 11. 2026
 
 Schválen uživatelem po projednání: jedna referenční planeta, předdefinovaná loď, kruh a elipsa bez tahu; analytický Keplerův propagátor, ruční čas po ticku/60, +60 s a zadaný interval. Parametry testovacího tělesa nejsou finální soustava. Přesnost a nezávislé reference podle [ADR 0004](docs/adr/0004-orbit-motion.md). Implementovány izolované ORB-001/002, produkční jádro oddělené od rendereru, zachovaný SYS-001. Automatický čas/warp, tah a hyperbolické dráhy nejsou tímto krokem dokončeny.
+
+### 17.9 Tah a orientace, chat 04 — 17. 11. 2026
+
+Uživatel po projednání schválil řízení předdefinované souměrné lodi, osový tah 0–100 %, palivo, proměnnou hmotnost, setrvačnou rotaci s explicitním zastavením a základní HUD. Ovládání zatím s ručním časem; konkrétní parametry a metoda v docs/adr/0005-flight-control.md. FLT-001 bez gravitace porovnává zážeh s raketovou rovnicí, FLT-002 ověřuje řízení s gravitací. Jde o prototypové parametry, nikoli finální katalog. Bez warpu, editoru, atmosféry, energetiky a SAS systému.
+
+### 17.10 Pevný čas a bezpečný warp, chat 05 — 18. 11. 2026
+
+Schválený jednolodní prototyp používá 60 ticků/s, 1×/10×/100× pro bezpečnou analytickou elipsu, maximálně 1× pro numeriku a bezpečnostní pauzu před možným kontaktem s povrchem. Skrytí karty pozastaví let do ručního pokračování. Přechody zachovávají stav a warp respektuje naplánované příkazy a dohoření. Rozsah a podmínky jsou v [ADR 0006](docs/adr/0006-flight-clock.md), lokální scénáře TIME-002/003 v katalogu.
+
+### 17.11 Dvě lodě a společný warp, chat 06 — 22. 11. 2026
+
+Schváleno po projednání. Výběr lodi přesměruje kameru, HUD a nové povely. Každá loď dál postupuje podle svého letového stavu a ponechaného tahu a rotace. Čas a warp jsou společné. Když kterákoli loď vyžaduje numeriku, nejvyšší warp je 1×. Riziko kontaktu zastaví celý svět na posledním potvrzeném ticku a oznámí příslušnou loď. Viz [ADR 0007](docs/adr/0007-multiple-vessels.md) a scénář TIME-001.
+
+### 17.12 Checkpoint 2D světa a přenos, T07 — 22. 11. 2026
+
+Uživatel schválil pozastavenou obnovu při 1× a import platného světa jako nové kopie. První technický formát je JSON v1 s verzí simulace. Lokální checkpoint a samostatné podklady budoucích misí mají atomické revize v IndexedDB. Rozsah a chování popisuje [ADR 0008](docs/adr/0008-world-checkpoint.md). Pokračování letu a bezpečnost importu lze ověřit v izolovaných SAVE-001 a SAVE-002.

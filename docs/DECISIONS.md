@@ -102,3 +102,23 @@ Uživatel výslovně přijal veřejnou testovací verzi a poskytl repozitář ht
 ## 16. 11. 2026 — chat 03: schválený orbitální model
 
 Uživatel po projednání výslovně schválil analytický Keplerův pohyb, ruční intervaly, parametry reference, ORB-001/002 a numerické meze. Viz [ADR 0004](adr/0004-orbit-motion.md). Nejde o schválení finální soustavy ani budoucího režimu s tahem.
+
+## 17. 11. 2026 — tah a orientace (chat 04)
+
+Schválený rozsah a ovládání: [ADR 0005](adr/0005-flight-control.md). FLT-001/002 jsou nyní lokálně dostupné; jejich přesné kroky obsahuje katalog TEST_SCENARIOS. Reálný čas, warp a hybridní přepínání tím nejsou schválené ani dokončené.
+
+## 18. 11. 2026 — pevný čas a bezpečný warp (chat 05)
+
+Uživatel schválil pevný krok 1/60 s, analytické rychlosti 1×/10×/100×, numeriku nejvýše 1×, ruční obnovení po skrytí karty a bezpečnostní pauzu před povrchem. Hranice současného modelu a přesná pravidla popisuje [ADR 0006](adr/0006-flight-clock.md).
+
+## 22. 11. 2026 — dvě lodě a společný warp (chat 06)
+
+Uživatel schválil pokračování nastaveného tahu a rotace po přepnutí, výběr lodi nezávislý na simulaci a společné omezení času podle všech lodí. Viz [ADR 0007](adr/0007-multiple-vessels.md).
+
+## 22. 11. 2026 — checkpoint a přenos světa (T07)
+
+Uživatel schválil obnovu pozastaveně při 1× a import jako novou kopii světa. Formát JSON v1, atomické revize a samostatné podklady misí popisuje [ADR 0008](adr/0008-world-checkpoint.md).
+
+## 22. 11. 2026 — záznam a přehrání mise (T08)
+
+Uživatel schválil záznam startovního stavu a časovaných povelů A, přijetí výsledku a opakované přehrání po obnově checkpointu při řízení B. HIST-001 ověřuje start předdefinované lodi na orbitě právě jednou v každém průchodu a shodu koncového letového stavu A. Konflikty navazují v T09.

@@ -3,6 +3,10 @@ import { timeSeconds } from '../domain/world';
 import { drawWorld } from '../render/world';
 import { createSys001, createOrb } from './scenario';
 import { invariants, period } from '../sim/orbit';
+import { showFlight } from './flight';
+import { showTime } from './time';
+import { showSave } from './save';
+import { showHistory } from './history';
 export function showTester(app: HTMLElement, back: () => void): void {
   showSys(app, back);
   const nav = document.createElement('nav'); nav.className = 'actions'; nav.setAttribute('aria-label', 'Scénáře');
@@ -12,6 +16,26 @@ export function showTester(app: HTMLElement, back: () => void): void {
     nav.append(button);
   }
   app.prepend(nav);
+  for (const id of ['FLT-001', 'FLT-002']) {
+    const button = document.createElement('button'); button.textContent = id;
+    button.onclick = () => showFlight(app, back, () => showTester(app, back), id === 'FLT-002'); nav.append(button);
+  }
+  for (const id of ['TIME-001', 'TIME-002', 'TIME-003']) {
+    const button = document.createElement('button');
+    button.textContent = id;
+    button.onclick = () => showTime(app, back, () => showTester(app, back), id === 'TIME-003', id === 'TIME-001');
+    nav.append(button);
+  }
+  for (const id of ['SAVE-001', 'SAVE-002']) {
+    const button = document.createElement('button');
+    button.textContent = id;
+    button.onclick = () => showSave(app, back, () => showTester(app, back), id === 'SAVE-002');
+    nav.append(button);
+  }
+  const history = document.createElement('button');
+  history.textContent = 'HIST-001';
+  history.onclick = () => showHistory(app, back, () => showTester(app, back));
+  nav.append(history);
 }
 function showSys(app: HTMLElement, back: () => void): void {
   let session: Session | undefined;

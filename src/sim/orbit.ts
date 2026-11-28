@@ -1,10 +1,12 @@
 import type { Orbit } from '../domain/world';
 export const period = (o: Orbit): number => 2 * Math.PI * Math.sqrt(o.a ** 3 / o.mu);
 /** Elliptic two-body propagation from periapsis at epoch zero; SI, body-relative. */
-export function propagate(o: Orbit, seconds: number) {
+export function propagate(o: Orbit, seconds: number, meanAtEpoch = 0) {
   if (![o.mu, o.radius, o.a, o.e, o.angle, seconds].every(Number.isFinite) || o.mu <= 0 || o.radius <= 0 || o.a <= 0 || o.e < 0 || o.e >= 1 || o.a * (1 - o.e) <= o.radius || ![1, -1].includes(o.direction) || seconds < 0) throw new Error('Neplatná eliptická dráha nebo čas.');
   const n = Math.sqrt(o.mu / o.a ** 3);
-  const m = (seconds % period(o)) * n;
+  const turn = 2 * Math.PI;
+  const phase = ((seconds % period(o)) * n + meanAtEpoch) % turn;
+  const m = phase < 0 ? phase + turn : phase;
   // Bounded Newton iteration with bisection fallback, including near-circular orbits.
   let lo = 0, hi = 2 * Math.PI, E = m;
   for (let i = 0; i < 80; i++) {

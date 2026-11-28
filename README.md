@@ -1,8 +1,10 @@
 # PaperSpaceProgram
 
-Orbitální prototyp budoucího 2D sandboxu: menu, SYS-001 a lokální ORB-001/002 (kruh/elipsa) s ručním časem. Bez tahu a ukládání. Aktuální změna zatím není nasazena; veřejný web dosud obsahuje SYS-001.
+Lokální prototyp 2D sandboxu zahrnuje orbitální pohyb, tah, orientaci a scénáře pevného simulačního času a warpu TIME-002/003. Veřejný web podle projektového předání dosud obsahuje SYS-001.
 
 ## Spuštění
+
+Ve Windows můžeš otevřít kořen projektu ve VS Code a stisknout **Ctrl+Shift+B**. Úloha **PaperSpaceProgram: Spustit tester** spustí Vite a otevře prohlížeč. V něm zvol **Vývojový tester**. Server ukončíš klávesami **Ctrl+C** v terminálu úlohy. Úloha umí použít Node z běžné instalace nebo z nainstalovaného Codexu. Závislosti projektu musí být připravené.
 
 Vyžaduje Node.js 24 LTS s npm. V této relaci ověřeno Node 24.22.1; běžná instalace Node obsahuje npm. Z kořene projektu:
 
@@ -53,7 +55,7 @@ Repozitář: https://github.com/MoskitoGrill/PaperSpaceProgram. Uživatel schvá
 - [Rozhodnutí](docs/DECISIONS.md), [rozsah kostry](docs/adr/0003-first-web-shell.md)
 - [Roadmapa](docs/ROADMAP.md), [technický plán](docs/TECHNICAL_PLAN.md), [výtvarná identita](docs/VISUAL_IDENTITY.md)
 
-Další etapa: projednat tah, palivo, hmotnost, orientaci a HUD. Prostorová fyzika a finální výtvarná produkce patří do pozdějších etap.
+Po ruční akceptaci TIME-002/003 následuje domluva základů modulárního editoru.
 
 
 ## Veřejná testovací sestava na GitHub Pages
@@ -69,3 +71,13 @@ Spusť vývojový server, otevři Vývojový tester a zvol ORB-001 nebo ORB-002.
 
 Aktuální kontroly: 9 unit testů, typy, lint, oba buildy, kontrola dist a 7 Chromium E2E prošlo. Starší výsledky výše patří kostře. Nové orbity ve Firefoxu/Safari nebyly ověřeny. Nasazení se v tomto chatu neprovádí.
 
+
+## Lokální řízení lodi — chat 04
+
+`npm run dev` (v tomto prostředí také `node .tools/package/bin/npm-cli.js run dev`) → adresa Vite → Vývojový tester → FLT-001 nebo FLT-002 → Spustit. Pokud Node není ve vašem PATH, je nutná dostupná instalace Node 24+; cesta interního runtime Codexu není trvalá instalační cesta.
+
+FLT-001: nastav 100 %, interval 200 s a Posunout čas. Očekávej 0 kg paliva, 1000 kg hmotnosti a 2039,236 m/s. Reset → Vlevo/+1 s → Neutrální/+1 s: příď 45°, rotace 30°/s. Zastavit rotaci/+1 s zachová úhel. FLT-002 začíná na orbitě s přídí 90°; při 100 %/+1 s palivo klesne na 993,202 kg. Po vypnutí tahu gravitace působí dál bez spotřeby. Úplné číslované návody v docs/TEST_SCENARIOS.md a přímo v testeru. Čas pouze ruční, nové scénáře zatím nejsou nasazené.
+
+## Simulační čas a warp — chat 05
+
+Ve Vývojovém testeru otevři TIME-002 pro porovnání devíti kombinací FPS a warpu a ruční zážeh, nebo TIME-003 pro sestup k povrchu. Číslované postupy jsou přímo v testeru a v [katalogu scénářů](docs/TEST_SCENARIOS.md).
