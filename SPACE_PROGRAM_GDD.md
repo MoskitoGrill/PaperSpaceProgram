@@ -504,3 +504,7 @@ Schváleno po projednání. Výběr lodi přesměruje kameru, HUD a nové povely
 ### 17.12 Checkpoint 2D světa a přenos, T07 — 22. 11. 2026
 
 Uživatel schválil pozastavenou obnovu při 1× a import platného světa jako nové kopie. První technický formát je JSON v1 s verzí simulace. Lokální checkpoint a samostatné podklady budoucích misí mají atomické revize v IndexedDB. Rozsah a chování popisuje [ADR 0008](docs/adr/0008-world-checkpoint.md). Pokračování letu a bezpečnost importu lze ověřit v izolovaných SAVE-001 a SAVE-002.
+
+### 17.13 Konflikt přehrávané mise, HIST-002 — 29. 11. 2026
+
+Uživatel schválil pravidla pro první prototyp konfliktu. Zásah B má na stejném ticku přednost před zaznamenaným povelem A. Hra pozastaví svět, vypne tah A a nabídne převzetí A, pokračování s B nebo obnovu checkpointu. Pokud potřebné jedinečné zařízení už používá B, A neodstartuje a převzetí je nedostupné. Zneplatnění záznamu přežije návrat i načtení. Podrobnosti obsahuje [ADR 0009](docs/adr/0009-replay-conflict.md).

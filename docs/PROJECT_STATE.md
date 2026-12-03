@@ -2,6 +2,14 @@
 
 Pro lokální spuštění na Windows otevři projekt ve VS Code a stiskni Ctrl+Shift+B. Úloha automaticky spustí server a otevře prohlížeč. Při chybějícím Node v PATH umí použít běžnou instalaci nebo Node přibalený k nainstalovanému Codexu.
 
+## 29. 11. 2026 — HIST-002
+
+Lokální tester nabízí impuls B do A a start A blokovaný obsazeným modulem. Živá událost má na stejném ticku přednost před přehráváním. Svět se pozastaví při 1×. Zneplatnění A přežije obnovu bezpečného checkpointu i načtení přes JSON. Ruční akceptace HIST-002 čeká. Rozsah, kontroly a omezení popisují ADR 0009 a předání. Další může být rozšířený test opakovaných návratů se třetí misí.
+
+## 29. 11. 2026 — doplnění ověření HIST-001
+
+HIST-001 načítá z IndexedDB checkpoint a přijatý záznam A také přes formát JSON v1. Přehrání kontroluje stav A na ticích 60, 120 a 180 a vypisuje první neshodu s rozdílnými hodnotami. Čítač vychází z úspěšných startů mise. Kontrolní stavy slouží k diagnostice. Uživatel 29. 11. 2026 potvrdil funkčnost doplněného scénáře. Další etapa je T09, bezpečná reakce na konflikt.
+
 ## 22. 11. 2026 — T08, přijatá mise po obnově
 
 HIST-001 lokálně přidává přijetí záznamu A, obnovu checkpointu a nový let B při přehrávání A. Záznam drží stav A při startu a povely v simulačních ticích. Po obnově se A přidá na ticku 60, pokračuje přes simulační hodiny a na ticku 180 se porovná s původním letem. Každá obnova začíná s čistým kurzorem záznamu. Chromium E2E 21/21 včetně HIST-001 v dev i lokální Pages sestavě. Uživatel 28. 11. 2026 potvrdil funkčnost HIST-001. Navazuje T09, bezpečné přerušení záznamu při konfliktu.

@@ -17,7 +17,7 @@ for (const url of ['/', 'http://127.0.0.1:4173/testing/PaperSpaceProgram/']) {
     await expect(comparison).toHaveText('Přijatý záznam A: 1');
 
     for (const throttle of [true, false]) {
-      await page.locator('#rewind').click();
+      await page.locator(throttle ? '#hist-load' : '#rewind').click();
       await expect(state).toContainText('Tick: 0 · Lodi: B · Starty A: 0');
       await expect(comparison).toHaveText('Přijatý záznam A: 1');
       if (throttle) await page.locator('#burn-b').click();
@@ -29,7 +29,35 @@ for (const url of ['/', 'http://127.0.0.1:4173/testing/PaperSpaceProgram/']) {
       await page.locator('#hist-180').click();
       await expect(state).toContainText('Tick: 180 · Lodi: B, A · Starty A: 1');
       await expect(comparison).toHaveText(`Let A: shoda · B: ${throttle ? 'změněný let' : 'původní let'}`);
+      await expect(page.locator('#hist-difference')).toBeHidden();
     }
+
+    await page.evaluate(() => new Promise<void>((resolve, reject) => {
+      const open = indexedDB.open('paper-space-program-tester-history', 1);
+      open.onerror = () => reject(open.error);
+      open.onsuccess = () => {
+        const database = open.result;
+        const transaction = database.transaction('missions', 'readwrite');
+        const request = transaction.objectStore('missions').openCursor();
+        request.onsuccess = () => {
+          const cursor = request.result;
+          if (!cursor) {
+            transaction.abort();
+            return;
+          }
+          const records = cursor.value;
+          records[0].commands[0].throttle = 0.5;
+          cursor.update(records);
+        };
+        transaction.oncomplete = () => { database.close(); resolve(); };
+        transaction.onabort = () => { database.close(); reject(new Error('Testovací úprava záznamu selhala.')); };
+      };
+    }));
+    await page.locator('#hist-load').click();
+    await page.locator('#hist-180').click();
+    await expect(comparison).toContainText('Let A: neshoda');
+    await expect(page.locator('#hist-difference')).toContainText('Tick 60 · A.flight.throttle: očekáváno 0.75, zjištěno 0.5');
+    await expect(state).toContainText('Tick: 180 · Lodi: B, A · Starty A: 1');
     await page.locator('#reset').click();
     await expect(state).toContainText('Tick: 0 · Lodi: B · Starty A: 0');
     await expect(comparison).toHaveText('Přijatý záznam A: 0');

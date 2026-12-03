@@ -199,3 +199,23 @@ Ruční akceptace čeká. Firefox, Safari, mobil a dlouhé mise se nezkoušely. 
 ## 28. 11. 2026 — ruční akceptace T08
 
 Uživatel potvrdil, že HIST-001 ručně vyzkoušel a funguje. T08 je uzavřený. V dalším chatu navazuje projednání T09 a scénáře HIST-002 pro bezpečné přerušení přehrávání při zásahu do mise A. Aktualizovány projektový stav, roadmapa, katalog scénářů a předání. Herní kód se neměnil a herní testy se neopakovaly.
+
+## 29. 11. 2026 — HIST-001, ověření načtení a diagnostika odchylek
+
+Po schválení návrhu přibyla v testeru volba **Načíst kopii z JSON**. Načte dřívější checkpoint i přijatou misi A z izolované IndexedDB, provede převod přes JSON v1 a vytvoří nový průchod. Referenční stav A se pro diagnostiku uchovává v otevřeném scénáři na ticích 60, 120 a 180. První neshoda ukáže tick a rozdílné hodnoty. Let počítají produkční hodiny. Čítač startů se zvyšuje po úspěšném vložení lodi.
+
+Prošly typecheck, lint, Vitest 19/19, běžný a Pages build, kontrola produkce bez testeru a Chromium E2E 21/21. V dev i v lokální Pages sestavě E2E ověřil načtení JSON s novým řízením B, obnovu přímo z IndexedDB, A na ticku 60 právě jednou a přesnou shodu A. Poté změnil uložený povel na 50 % a ověřil diagnostiku tahu na ticku 60 i při přímém přechodu do ticku 180. E2E běžel mimo sandbox na náhradním portu 5191 kvůli obsazenému 5173.
+
+Načtení kopie probíhá uvnitř otevřeného scénáře. Přenos souborem zůstává v SAVE-002. Firefox, Safari, mobil ani dlouhé mise nebyly v tomto doplnění ověřeny. Bez nasazení. Navazuje projednání T09 a HIST-002.
+
+## 29. 11. 2026 — ruční akceptace doplněného HIST-001
+
+Uživatel souhrnně potvrdil funkčnost doplněného HIST-001. Prohlížeč a výsledky jednotlivých kroků neuvedl. Aktualizovány stav projektu, katalog scénářů a předání. Herní testy se při dokumentační změně neopakovaly. Další etapa je projednání T09 a HIST-002.
+
+## 29. 11. 2026 — HIST-002: bezpečné přerušení přehrávání
+
+Uživatel schválil chování popsané v ADR 0009. MissionRun vyhodnocuje živou událost před přehráním stejného ticku a deduplikuje události podle ID. FlightClock potvrdí impuls, zneaktivní řízení A a vrátí svět do pauzy při 1×. Nedostupné zařízení zabrání vložení A. Vlastnictví zařízení patří do checkpointu, důvod zneplatnění do katalogu záznamů. HIST-002 ukládá zneplatnění atomicky se stejným bezpečným checkpointem v databázi testeru. Volby umožní převzít existující A, pokračovat s B a obnovit checkpoint. Návod je v TEST_SCENARIOS.
+
+Skutečně spuštěno: typecheck a lint prošly, Vitest 21/21, běžný a Pages build i kontrola dist bez testeru prošly. Chromium E2E 23/23 v dev a lokální Pages sestavě. Pokryty oba konflikty, obě volby řízení, dva návraty, načtení JSON, reset a regrese HIST-001 a SAVE-001/002. Jednotkové testy ověřily přesnou změnu rychlosti, nulový další odběr paliva, duplicitní doručení před a po zásahu a přednost vlastnictví zařízení na ticku 60 oproti pokusu B po startu A. Porty 5173 a 5191 byly pro test obsazené. Závěrečné E2E proběhlo mimo sandbox na portu 5327.
+
+Čeká uživatelská akceptace. Firefox, Safari a mobil neověřeny. Impuls je připravený zásah, scénář běží po krocích při 1×. Detekce skutečných setkání a průchod s třetí misí zůstávají samostatné. Bez nasazení. Po ruční akceptaci navazuje rozšířené ověření T10 pro A+B+C.

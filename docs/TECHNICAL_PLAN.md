@@ -143,6 +143,8 @@ Determinismus požadovat nejprve pro stejnou verzi simulace a stejné prostřed�
 
 ### Doporučené chování při konfliktu (ke schválení)
 
+Pro HIST-002 je schválený a implementovaný omezený výřez s impulsem, jedinečným zařízením a ruční volbou hráče. Jeho přesná pravidla jsou v [ADR 0009](adr/0009-replay-conflict.md). Ostatní případy níže zůstávají návrhem.
+
 Zásah B do A (kontakt, dokování, palivo, převzetí řízení), nesplněný předpoklad nebo významná numerická odchylka označí budoucí část záznamu A za neplatnou. Při kontaktu událost nejprve fyzikálně vyřešit; při nedostupném prostředku akci neprovést. Pozastavit svět, sdělit konkrétní příčinu a nabídnout převzetí A, pokračování bez starého automatického řízení nebo návrat do bodu. Pouhé označení „konflikt“ nesmí nechat svět nekontrolovaně běžet při vysokém warpu.
 
 Zachovat skutečný stav po události a předchozí bezpečný save. Neprovádět automatickou opravu starého úspěchu. Pro první prototyp doporučuji přerušení; automatické přeplánování po tankování či dokování teprve po ověření. To je zjednodušení implementace varianty B, nikoli návrat k neměnné historii A.

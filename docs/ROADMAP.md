@@ -45,8 +45,8 @@ Zahrnuje 0B, 1A, 1B. Žádný editor, finální grafika, kariéra, posádkový s
 | T06 | T02, T05 | Dvě nezávislé lodě a přepínání hráče. Lokálně dostupné v TIME-001, uživatel 22. 11. 2026 potvrdil funkčnost. |
 | T07 | T06 | Checkpoint, oddělené podklady misí, atomické revize a validovaný JSON v1. SAVE-001/002 dostupné lokálně, uživatel 22. 11. 2026 potvrdil funkčnost. |
 | T08 | T07 | HIST-001 dostupný lokálně. Záznam A, návrat světa, řízení B a jediný start A v každém průchodu. Uživatel 28. 11. 2026 potvrdil funkčnost. |
-| T09 | T08 | B zasáhne A změnou rychlosti nebo kontaktem; starý zbytek A se neprovede, svět se pozastaví s příčinou; původní save zůstane použitelný |
-| T10 | T09 | Jedinečné zařízení nelze spotřebovat dvakrát; opakovaný návrat A+B+C nespouští duplicitní události; neplatný záznam se nesmí znovu aktivovat |
+| T09 | T08 | HIST-002 lokálně. B změní rychlost A, starý zbytek A se neprovede a svět se pozastaví s příčinou. Původní checkpoint zůstane použitelný. |
+| T10 | T09 | HIST-002 již pokrývá jedinečné zařízení, duplicity a opakované návraty A+B. Rozšířené ověření A+B+C zůstává samostatné. |
 | T11 | T10 | Test dvou neaktivních lodí protínajících kontaktní oblast, dvouletého klidného letu, 100 klidných lodí a velikosti save; výsledek a doporučení pokračovat/upravit návrh |
 
 První syntetický impuls T09 ověřuje invalidaci bez čekání na dokování. T11 již musí ověřit skutečnou detekci setkání po intervalu, nikoli jen ruční vyvolání konfliktu. M1 ověřuje princip; plné S6 a kontaktní fyzika se tím neprohlašují za dokončené.

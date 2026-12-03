@@ -2,7 +2,7 @@
 
 Ve Windows lze tester otevřít z VS Code klávesami **Ctrl+Shift+B**. Úloha spustí místní server a otevře aplikaci v prohlížeči. Potom použij cesty v jednotlivých scénářích.
 
-Stav k 22. 11. 2026: SYS-001, ORB-001/002, FLT-001/002, TIME-001/002/003, SAVE-001/002 a HIST-001 jsou dostupné v dev a lokální Pages sestavě. Nové scénáře SAVE zatím nejsou nasazené. Výsledky skutečně provedených kontrol jsou v PROJECT_STATE a HANDOFF.
+Stav k 29. 11. 2026: SYS-001, ORB-001/002, FLT-001/002, TIME-001/002/003, SAVE-001/002 a HIST-001/002 jsou dostupné v dev a lokální Pages sestavě. HIST-002 zatím není nasazený. Výsledky skutečně provedených kontrol jsou v PROJECT_STATE a HANDOFF.
 
 ## Pravidla testeru
 
@@ -40,7 +40,7 @@ Upřesnění z chatu 01: tester průběžně shromažďuje všechny relevantní 
 | SAVE-001 | Stav před událostí a uprostřed zážehu | Dostupný – dev a lokální Pages |
 | SAVE-002 | Oddělený záznam mise, export a bezpečný import | Dostupný – dev a lokální Pages |
 | HIST-001 | Bod před startem A a uchovaný budoucí záznam A, B připravena | Dostupný – dev a lokální Pages |
-| HIST-002 | A a B těsně před zásahem do přehrávané mise | Plánovaný – konflikty |
+| HIST-002 | Checkpoint s B a připravený záznam A, impuls nebo nedostupný modul | Dostupný – dev a lokální Pages |
 | STAGE-001 | Vícedílná raketa těsně před separací | Plánovaný – staging |
 | ENTRY-001 | Kabina před vstupem do atmosféry | Plánovaný – návrat |
 | DOCK-001 | Dvě lodě blízko setkání se správnou relativní rychlostí | Plánovaný – dokování |
@@ -222,7 +222,22 @@ Dostupný lokálně, režim 2D, úkol T08. Uživatel 28. 11. 2026 souhrnně potv
 2. Zvol **Dokončit let a přijmout záznam**. Na ticku 180 je v katalogu jeden přijatý záznam. Zvol **Obnovit checkpoint**. Svět se vrátí na tick 0 s lodí B, čítačem nula a uloženým záznamem A.
 3. Zvol **Nastavit tah B na 40 % → Tick 59**. Ve světě je stále jen B. Zvol **Tick 60**. Objeví se jedna A s tahem 75 % a čítač ukáže jeden start.
 4. Zvol **Tick 180**. Očekávej **Let A: shoda · B: změněný let** a jeden start A. A dosáhla shodného úplného letového stavu jako v přijatém letu.
-5. Znovu zvol **Obnovit checkpoint → Tick 59 → Tick 60 → Tick 180**, tentokrát bez změny tahu B. A se objeví právě jednou na ticku 60. Na ticku 180 očekávej **Let A: shoda · B: původní let**.
+5. Zvol **Načíst kopii z JSON → Tick 59 → Tick 60 → Tick 180**, tentokrát bez změny tahu B. Tester načte checkpoint a přijatý záznam z IndexedDB a převede je přes formát JSON v1. Na ticku 59 je ve světě jen B. A se objeví právě jednou na ticku 60. Na ticku 180 očekávej **Let A: shoda · B: původní let**.
 6. Zvol **Reset scénáře**. Očekávej tick 0, pouze B a nula přijatých záznamů. Reset odstraní záznam tohoto běhu z oddělené databáze scénáře.
 
-Start zde znamená vložení připravené předdefinované lodi na orbitu. Ovládání je krokové. Přehrání počítá pohyb přes produkční simulační hodiny. Detekce zásahu do mise a řešení konfliktů patří do T09.
+Start zde znamená vložení připravené předdefinované lodi na orbitu. Ovládání je krokové. Produkční simulační hodiny počítají pohyb. Tester porovnává stav A na ticích 60, 120 a 180 a při neshodě vypíše první kontrolní tick a rozdílné hodnoty. Kontrola běží i při přímém skoku na tick 180. Automatický test mění uložený povel tahu a ověřuje hlášení odchylky i jediný start. Přenos uživatelským souborem má samostatný scénář SAVE-002. Řešení konfliktů patří do T09.
+
+Uživatel 29. 11. 2026 souhrnně potvrdil funkčnost doplněného scénáře.
+
+## HIST-002 — Konflikt přehrávané mise
+
+Dostupný lokálně v dev a sestavě Pages, režim 2D, úkol T09. Cesta je **Menu → Vývojový tester → HIST-002 → Spustit**. Izolovaný checkpoint obsahuje jen B na ticku 0 a volný navigační modul. Přijatý záznam A vyžaduje tento modul, startuje na ticku 60 s tahem 75 % a na ticku 120 má zapsaný přechod na 50 %.
+
+1. Zvol **Tick 119**. Očekávej lodě B a A, jeden start A, tah A 75 % a modul přiřazený A.
+2. Dvakrát zvol **Naplánovat impuls B na tick 120** a pak **Tick 180**. Očekávej pauzu na ticku 120 při 1×, hlášení o zásahu B, jeden impuls +10 m/s v ose X a tah A 0 %. A zůstane na stejné pozici a starý povel 50 % se neuplatní.
+3. Zvol **Převzít A**. Čas zůstane na ticku 120 a řízení se přepne na A. Zvol **Nastavit tah vybrané lodi na 25 % → Tick 180**. A má tah 25 %. Pro průchod s A bez zážehu přeskoč nastavení tahu a očekávej 0 %.
+4. Dvakrát zvol **Obnovit checkpoint → Tick 180**. Každá obnova vrátí B na tick 0 a uvolní modul. Na ticku 180 zůstane jen B, čítač startů A je nula a záznam A zůstane zneplatněný. Stejný výsledek ověř volbou **Načíst kopii z JSON → Tick 180**.
+5. Zvol **Reset scénáře → Přidělit modul B na ticku 60 → Tick 180**. Očekávej pauzu na ticku 60, pouze B, modul přiřazený B a vysvětlení, proč A neodstartovala. **Převzít A** je nedostupné.
+6. Zvol **Pokračovat s B**. Svět doběhne na tick 180 při 1×, bez A. Po **Obnovit checkpoint** nebo **Načíst kopii z JSON** očekávej volný modul a zneplatněný záznam. **Reset scénáře** obnoví výchozí platný záznam.
+
+Zásah je naplánovaný vstup do produkčních simulačních hodin. Přesnou změnu složek rychlosti, kontinuitu polohy, duplicitní události a vlastnictví modulu při pokusu B po startu A ověřují jednotkové testy. Scénář používá krokové řízení a vlastní databázi testeru.

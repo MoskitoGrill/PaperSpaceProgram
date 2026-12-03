@@ -1,11 +1,14 @@
 import type { FlightCheckpoint, FlightCommand } from '../session/flight-clock';
 import { coastTo } from '../sim/hybrid';
 import type { WorldState } from '../domain/world';
+import type { MissionConflict } from '../timeline/mission-run';
 
 export interface MissionRecord {
   id: string;
   commands: FlightCommand[];
   launch?: WorldState;
+  requiredEquipment?: string;
+  invalidation?: MissionConflict;
 }
 
 export interface WorldSave {
@@ -99,6 +102,15 @@ export function validateSave(value: unknown): asserts value is WorldSave {
   }
 
   const current = first!.tick;
+  if (checkpoint.equipment !== undefined) {
+    const equipmentIds = new Set<string>();
+    requireValid(Array.isArray(checkpoint.equipment), 'Neplatný seznam zařízení.');
+    for (const item of checkpoint.equipment) {
+      requireValid(object(item) && id(item.id) && !equipmentIds.has(item.id) &&
+        id(item.vesselId) && ids.has(item.vesselId), 'Neplatné nebo duplicitní vlastnictví zařízení.');
+      equipmentIds.add(item.id);
+    }
+  }
   const cursor = checkpoint.commandIndex;
   validateCommands(checkpoint.commands, ids);
   requireValid(cursor <= checkpoint.commands.length && checkpoint.commands.every((command, index) =>
@@ -115,6 +127,15 @@ export function validateSave(value: unknown): asserts value is WorldSave {
     missionIds.add(mission.id);
     // Mission vessels may be launched after the checkpoint.
     validateCommands(mission.commands);
+    requireValid(mission.requiredEquipment === undefined ||
+      (mission.launch !== undefined && id(mission.requiredEquipment)), 'Neplatný požadavek na zařízení.');
+    if (mission.invalidation !== undefined) {
+      const conflict = mission.invalidation;
+      requireValid(object(conflict) && tick(conflict.tick) && id(conflict.sourceId) &&
+        (conflict.kind === 'impulse' || (conflict.kind === 'equipment' && mission.requiredEquipment !== undefined)) &&
+        object(mission.launch) && tick(mission.launch.tick) && conflict.tick >= mission.launch.tick,
+      'Neplatný důvod přerušení mise.');
+    }
     if (mission.launch !== undefined) {
       const launch = mission.launch as WorldState;
       validateSave(makeSave({

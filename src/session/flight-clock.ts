@@ -12,6 +12,7 @@ export interface FlightCheckpoint {
   endTick: number;
   events: FlightEvent[];
   reason: string;
+  equipment?: { id: string; vesselId: string }[];
 }
 
 export class FlightClock {
@@ -22,6 +23,7 @@ export class FlightClock {
   private running = false;
   private warp: Warp = 1;
   private reason = '';
+  private equipment: NonNullable<FlightCheckpoint['equipment']> = [];
 
   constructor(
     private readonly createWorld: () => WorldState,
@@ -37,11 +39,13 @@ export class FlightClock {
   reset(): void {
     this.pause();
     this.warp = 1;
+    this.equipment = [];
     if (this.restored) {
       const saved = structuredClone(this.restored);
       this.vessels = saved.vessels;
       this.history = saved.events;
       this.reason = saved.reason;
+      this.equipment = saved.equipment ?? [];
       this.commandIndex = saved.commandIndex;
       return;
     }
@@ -72,7 +76,8 @@ export class FlightClock {
 
   checkpoint(): FlightCheckpoint {
     return structuredClone({ vessels: this.vessels, commands: [...this.commands],
-      commandIndex: this.commandIndex, endTick: this.endTick, events: this.history, reason: this.reason });
+      commandIndex: this.commandIndex, endTick: this.endTick, events: this.history, reason: this.reason,
+      ...(this.equipment.length ? { equipment: this.equipment } : {}) });
   }
 
   static restore(checkpoint: FlightCheckpoint): FlightClock {
@@ -86,6 +91,37 @@ export class FlightClock {
   resume(): void { if (!this.reason) this.running = true; }
   pause(): void { this.running = false; this.credit = 0; }
   setWarp(warp: Warp): void { this.warp = this.canWarp ? warp : 1; }
+
+  equipmentOwner(id: string): string | undefined {
+    return this.equipment.find(item => item.id === id)?.vesselId;
+  }
+
+  claimEquipment(id: string, vesselId: string): boolean {
+    if (!id || id.length > 128 || !this.vessels.some(vessel => vessel.world.vessel.id === vesselId)) {
+      throw new Error('Neplatné zařízení nebo loď.');
+    }
+    const owner = this.equipmentOwner(id);
+    if (owner !== undefined) return owner === vesselId;
+    this.equipment.push({ id, vesselId });
+    return true;
+  }
+
+  interruptWithImpulse(sourceId: string, vesselId: string, delta: { x: number; y: number }): void {
+    const vessel = this.vessels.find(item => item.world.vessel.id === vesselId);
+    if (!vessel?.world.velocity || sourceId === vesselId ||
+        !this.vessels.some(item => item.world.vessel.id === sourceId)) {
+      throw new Error('Impuls vyžaduje dvě různé lodě.');
+    }
+    const velocity = { x: vessel.world.velocity.x + delta.x, y: vessel.world.velocity.y + delta.y };
+    if (!Number.isFinite(velocity.x) || !Number.isFinite(velocity.y) || (!delta.x && !delta.y)) {
+      throw new Error('Neplatný impuls.');
+    }
+    vessel.world = { ...vessel.world, velocity };
+    vessel.coast = undefined;
+    this.control(0, 0, vesselId);
+    this.pause();
+    this.setWarp(1);
+  }
 
   launch(world: WorldState): void {
     const first = this.vessels[0]!.world;

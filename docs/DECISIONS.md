@@ -122,3 +122,7 @@ Uživatel schválil obnovu pozastaveně při 1× a import jako novou kopii svět
 ## 22. 11. 2026 — záznam a přehrání mise (T08)
 
 Uživatel schválil záznam startovního stavu a časovaných povelů A, přijetí výsledku a opakované přehrání po obnově checkpointu při řízení B. HIST-001 ověřuje start předdefinované lodi na orbitě právě jednou v každém průchodu a shodu koncového letového stavu A. Konflikty navazují v T09.
+
+## 29. 11. 2026 — bezpečný konflikt historie
+
+Uživatel schválil pozastavení při zásahu, vypnutí tahu A, volbu hráče a zachování zneplatnění po obnově. Pořadí událostí, nedostupnost jedinečného zařízení a hranice HIST-002 popisuje [ADR 0009](adr/0009-replay-conflict.md).

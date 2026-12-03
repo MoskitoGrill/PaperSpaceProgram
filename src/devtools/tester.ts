@@ -7,6 +7,7 @@ import { showFlight } from './flight';
 import { showTime } from './time';
 import { showSave } from './save';
 import { showHistory } from './history';
+import { showHistoryConflict } from './history-conflict';
 export function showTester(app: HTMLElement, back: () => void): void {
   showSys(app, back);
   const nav = document.createElement('nav'); nav.className = 'actions'; nav.setAttribute('aria-label', 'Scénáře');
@@ -32,10 +33,12 @@ export function showTester(app: HTMLElement, back: () => void): void {
     button.onclick = () => showSave(app, back, () => showTester(app, back), id === 'SAVE-002');
     nav.append(button);
   }
-  const history = document.createElement('button');
-  history.textContent = 'HIST-001';
-  history.onclick = () => showHistory(app, back, () => showTester(app, back));
-  nav.append(history);
+  for (const [id, show] of [['HIST-001', showHistory], ['HIST-002', showHistoryConflict]] as const) {
+    const button = document.createElement('button');
+    button.textContent = id;
+    button.onclick = () => show(app, back, () => showTester(app, back));
+    nav.append(button);
+  }
 }
 function showSys(app: HTMLElement, back: () => void): void {
   let session: Session | undefined;
